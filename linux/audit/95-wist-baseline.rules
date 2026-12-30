@@ -1,0 +1,21 @@
+# Wist managed baseline: linux.audit
+# 受管安装路径：/etc/audit/rules.d/95-wist-baseline.rules
+# 不要手工修改；变更由 wist-baseline 收敛，漂移会被上报并修复。
+#
+# 约束（agentd 校验常量）：
+#   - 禁止 -D（清空既有规则）
+#   - 禁止 -e（不可变/开关设置）
+#   - 禁止监视 /var/log/audit/audit.log（会造成读日志→产生审计→再读的反馈环）
+#   - 必须包含 key：wist_identity、wist_exec
+
+# 账号与权限相关文件（身份/提权基线）：Event type PATH
+-w /etc/passwd -p wa -k wist_identity
+-w /etc/shadow -p wa -k wist_identity
+-w /etc/group -p wa -k wist_identity
+-w /etc/gshadow -p wa -k wist_identity
+-w /etc/sudoers -p wa -k wist_identity
+-w /etc/sudoers.d -p wa -k wist_identity
+-w /etc/ssh/sshd_config -p wa -k wist_identity
+
+# 命令执行审计（64 位）：Event type SYSCALL
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k wist_exec

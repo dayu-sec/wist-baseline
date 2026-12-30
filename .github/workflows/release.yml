@@ -1,0 +1,103 @@
+name: Release
+
+# 打 tag 即发制品（三通道：vX.Y.Z-alpha / vX.Y.Z-beta / vX.Y.Z）。
+# 版本取自 tag 名（去 v），核心版本要与 version.txt 核对；不一致直接失败。
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Channel vs branch（强校验）
+        env:
+          ALLOW_CHANNEL_MISMATCH: ${{ vars.ALLOW_CHANNEL_MISMATCH }}
+        run: |
+          set -eu
+          case "${GITHUB_REF_NAME}" in
+            *-alpha) expected=alpha ;;
+            *-beta) expected=beta ;;
+            *) expected=main ;;
+          esac
+          if git fetch --quiet origin "+refs/heads/*:refs/remotes/origin/*" 2>/dev/null \
+            && git branch -r --contains "${GITHUB_SHA}" | grep -q "origin/${expected}$"; then
+            echo "tag ${GITHUB_REF_NAME} 来自 ${expected} 分支"
+            exit 0
+          fi
+          if [ "${ALLOW_CHANNEL_MISMATCH:-false}" = "true" ]; then
+            echo "::warning::tag ${GITHUB_REF_NAME} 的提交不在 origin/${expected} 上（ALLOW_CHANNEL_MISMATCH=true，放行）"
+            exit 0
+          fi
+          echo "::error::tag ${GITHUB_REF_NAME} 必须打在 origin/${expected} 上（通道与分支不一致；tag 分支 ${GITHUB_REF}）"
+          exit 1
+
+      - name: Package baseline
+        env:
+          # 发布侧私钥（只在 CI secret 里）；baseline 包强制验签，缺 secret 直接失败。
+          BASELINE_SIGNING_KEY_PEM: ${{ secrets.BASELINE_SIGNING_KEY }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          if [ -z "${BASELINE_SIGNING_KEY_PEM}" ]; then
+            echo "::error::BASELINE_SIGNING_KEY 未配置 —— baseline 包强制要求签名，本次发布失败"
+            exit 1
+          fi
+          printf '%s\n' "${BASELINE_SIGNING_KEY_PEM}" > "${RUNNER_TEMP}/baseline-signing.pkcs8.pem"
+          export BASELINE_SIGNING_KEY="${RUNNER_TEMP}/baseline-signing.pkcs8.pem"
+          version="${VERSION#v}"
+          ./scripts/package.sh --version "${version}" --out dist
+
+      - name: Verify signature against repository public key
+        run: |
+          set -eu
+          tarball="$(ls dist/wist-baseline-*.tar.gz | head -1)"
+          sha_file="${tarball}.sha256"
+          sig_file="${tarball}.sig"
+          test -s "${sig_file}"
+          cut -d' ' -f1 "${sha_file}" > /tmp/baseline-sha.txt
+          base64 -d < "${sig_file}" > /tmp/baseline-sig.bin
+          openssl pkeyutl -verify -pubin -inkey keys/baseline-signing.pub.pem -rawin \
+            -in /tmp/baseline-sha.txt -sigfile /tmp/baseline-sig.bin
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wist-baseline-${{ github.ref_name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Release
+    needs: [package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: wist-baseline-*
+          merge-multiple: true
+
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          prerelease: ${{ contains(github.ref_name, '-alpha') || contains(github.ref_name, '-beta') }}
+          generate_release_notes: true
+          files: dist/*

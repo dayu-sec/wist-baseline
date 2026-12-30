@@ -1,0 +1,37 @@
+name: CI
+
+# 三通道（alpha → beta → main）共用门禁：清单/内容合法、可打包、脚本语法通过。
+# 不含签名（私钥只在 release.yml 的 secret 中）。
+on:
+  push:
+    branches: [alpha, beta, main]
+  pull_request:
+    branches: [alpha, beta, main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (dry run)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Shell syntax
+        run: bash -n scripts/*.sh
+
+      - name: Check manifest and content
+        run: python3 scripts/check_manifest.py --version "$(tr -d '[:space:]' < version.txt)"
+
+      - name: Pack (dry run)
+        run: ./scripts/package.sh --dry-run
+
+      - name: Pack and inspect tarball (unsigned)
+        run: |
+          set -eu
+          ./scripts/package.sh --out dist
+          tarball="$(ls dist/wist-baseline-*.tar.gz | head -1)"
+          tar -tzf "${tarball}"
+          test -s "${tarball}.sha256"

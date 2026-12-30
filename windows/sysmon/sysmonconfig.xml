@@ -1,0 +1,48 @@
+<Sysmon schemaversion="4.90">
+  <!--
+    Wist 安全基线：windows.sysmon
+    目标：覆盖 Windows 关键安全事件，至少包含 Event ID 1 / 3 / 11 / 23：
+      - ProcessCreate      (ID 1)  所有进程创建
+      - NetworkConnect     (ID 3)  Web/脚本/下载工具的出向与入向连接
+      - FileCreate         (ID 11) Web 根目录文件创建
+      - FileDelete         (ID 23) Web 根目录文件删除
+    其余事件类型不在本基线最小集内；需要时由后续基线版本追加。
+    该文件由 wist-baseline 发布，受管路径与校验由 agentd 固定。
+  -->
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation/>
+  <EventFiltering>
+    <!-- Event ID 1: ProcessCreate（全量；路径条件匹配所有带盘符的 Image） -->
+    <RuleGroup name="wist-process-create" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="contains">:\</Image>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event ID 3: NetworkConnect（Web / 脚本 / 常用下载与执行宿主进程） -->
+    <RuleGroup name="wist-network-connect" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="end with">\w3wp.exe</Image>
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\cmd.exe</Image>
+        <Image condition="end with">\mshta.exe</Image>
+        <Image condition="end with">\wscript.exe</Image>
+        <Image condition="end with">\cscript.exe</Image>
+        <Image condition="end with">\rundll32.exe</Image>
+        <Image condition="end with">\regsvr32.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event ID 11 / 23: FileCreate / FileDelete（Web 根目录） -->
+    <RuleGroup name="wist-file-webroot" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\inetpub\wwwroot\</TargetFilename>
+      </FileCreate>
+      <FileDelete onmatch="include">
+        <TargetFilename condition="contains">\inetpub\wwwroot\</TargetFilename>
+      </FileDelete>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

@@ -1,0 +1,30 @@
+{
+  "schema": "wist.baseline.sysmon_lock/v1",
+  "product": "Sysmon",
+  "version": "15.31",
+  "url": "https://download.sysinternals.com/files/Sysmon.zip",
+  "sha256": "7f9a33d68973834b02f0b37409aaf46f1d0b69e5f2ea3b1b5006b48b9da8660c",
+  "size": 3652642,
+  "retrieved_at": "2026-12-30",
+  "license": {
+    "name": "Sysinternals Software License Terms",
+    "eula_file": "Eula.txt",
+    "eula_sha256": "8329bcbadc7f81539a4969ca13f0be5b8eb7652b912324a1926fc9bfb6ec005a",
+    "redistribution": "prohibited_without_permission",
+    "eula_acceptance": "via baseline activation (sysmon64.exe -accepteula)"
+  },
+  "executables": {
+    "sysmon64.exe": {
+      "sha256": "b77c0b98fc1badcc362d2a11df45f55361d54dc1b73b38e77d29a9bf1dea9b5a",
+      "size": 3422456
+    },
+    "sysmon.exe": {
+      "sha256": "b77c0b98fc1badcc362d2a11df45f55361d54dc1b73b38e77d29a9bf1dea9b5a",
+      "size": 3422456
+    },
+    "sysmon64a.exe": {
+      "sha256": "a28f6a25d95f272eed1dadbe4949590faacdd69397e4ddd62ac356b1e202f13d",
+      "size": 3419400
+    }
+  }
+}

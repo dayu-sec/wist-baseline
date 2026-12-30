@@ -1,0 +1,48 @@
+{
+  "schema": "wist.baseline/v1",
+  "package_version": "0.1.0-alpha",
+  "baselines": [
+    {
+      "id": "windows.sysmon",
+      "platform": "windows",
+      "version": "15.31+2026.12.1",
+      "recipe": "windows_sysmon",
+      "artifacts": [
+        {
+          "role": "installer",
+          "source": "vendor",
+          "url": "https://download.sysinternals.com/files/Sysmon.zip",
+          "version": "15.31",
+          "sha256": "7f9a33d68973834b02f0b37409aaf46f1d0b69e5f2ea3b1b5006b48b9da8660c",
+          "size": 3652642,
+          "executable": "sysmon64.exe",
+          "executable_sha256": "b77c0b98fc1badcc362d2a11df45f55361d54dc1b73b38e77d29a9bf1dea9b5a"
+        },
+        {
+          "role": "config",
+          "source": "package",
+          "path": "windows/sysmon/sysmonconfig.xml",
+          "sha256": "9526bbca124481b5a6dd570d6dc808cd4af76831bcfe9bf21e060d787ebe631b",
+          "size": 2232
+        }
+      ],
+      "requires": { "tool": "sysmon", "min_version": "15.0" }
+    },
+    {
+      "id": "linux.audit",
+      "platform": "linux",
+      "version": "2026.12.1",
+      "recipe": "linux_audit",
+      "artifacts": [
+        {
+          "role": "rules",
+          "source": "package",
+          "path": "linux/audit/95-wist-baseline.rules",
+          "sha256": "1b80e340c386b29aa00bc2d5efc681687b4fa977c26fb0cdff6671c997fe366a",
+          "size": 954
+        }
+      ],
+      "requires": { "tool": "auditd", "min_version": "" }
+    }
+  ]
+}
