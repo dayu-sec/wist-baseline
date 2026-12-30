@@ -64,7 +64,9 @@ jobs:
           sha_file="${tarball}.sha256"
           sig_file="${tarball}.sig"
           test -s "${sig_file}"
-          cut -d' ' -f1 "${sha_file}" > /tmp/baseline-sha.txt
+          # 签名原文是摘要的原始字节（无换行），不能用 cut 重定向（会带尾部换行）。
+          sha="$(cut -d' ' -f1 "${sha_file}")"
+          printf '%s' "${sha}" > /tmp/baseline-sha.txt
           base64 -d < "${sig_file}" > /tmp/baseline-sig.bin
           openssl pkeyutl -verify -pubin -inkey keys/baseline-signing.pub.pem -rawin \
             -in /tmp/baseline-sha.txt -sigfile /tmp/baseline-sig.bin
