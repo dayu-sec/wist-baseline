@@ -19,7 +19,7 @@ Sysmon 二进制（见下方“Sysmon 来源与许可”）。
 | `windows/sysmon/sysmonconfig.xml` | `windows.sysmon` 的配置 artifact：覆盖 Event ID 1/3/11/23 |
 | `windows/sysmon/sysmon.lock.json` | Sysmon 官方安装包 provenance 锁定（URL / 版本 / zip sha256 / 可执行文件 sha256 / EULA 摘要） |
 | `linux/audit/95-wist-baseline.rules` | `linux.audit` 的规则 artifact：账号身份文件 watch + `execve` 审计；禁 `-D` / `-e` / 监视 `audit.log` |
-| `keys/baseline-signing.pub.pem` | 包验签公钥（网关侧配置 `[baseline] signing_public_key_file`） |
+| `keys/baseline-signing.pub.pem` | 包验签公钥（网关管理面「知识库 → 录入基线库」录入，或由中心经 gwlinkd 同步；不进网关配置文件） |
 | `scripts/check_manifest.py` | 清单/内容静态校验（CI 与打包前强制执行） |
 | `scripts/package.sh` | 打包 `wist-baseline-<version>.tar.gz` + `.sha256` + 可选 `.sig` |
 | `scripts/gen-signing-key.sh` | 生成 Ed25519 签名密钥对（离线执行，私钥只进 CI secret） |

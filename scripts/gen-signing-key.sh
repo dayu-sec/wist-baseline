@@ -9,8 +9,8 @@
 #
 # 产物：
 #   baseline-signing.pkcs8.pem   私钥 → 放进本仓 CI secret `BASELINE_SIGNING_KEY`
-#   baseline-signing.pub.pem     公钥 → 可公开；部署侧拷到网关配置目录并在 `[baseline]`
-#                                signing_public_key_file 中指向它
+#   baseline-signing.pub.pem     公钥 → 可公开；入库后由网关管理面「知识库 → 录入基线库」录入，
+#                                或由中心经 gwlinkd 同步（不落网关配置文件）
 #
 # ⚠️ 在**可信且离线**的机器上跑；私钥别入库、别贴进聊天工具、别放到被管机器上。
 #    私钥丢了 = 以后的内容包都签不出来（要重新生成并到每台网关换公钥）。
@@ -28,5 +28,5 @@ chmod 600 "${OUT}/baseline-signing.pkcs8.pem"
 echo "私钥 → ${OUT}/baseline-signing.pkcs8.pem"
 echo "        放进 GitHub secret：Settings → Secrets → Actions → 新建 BASELINE_SIGNING_KEY（内容=整个 PEM）"
 echo "公钥 → ${OUT}/baseline-signing.pub.pem"
-echo "        可入库/可公开；部署侧拷成 <网关配置目录>/state/baseline-signing.pub.pem，"
-echo "        并在 wist-gateway.toml 里写 [baseline] signing_public_key_file = \"state/baseline-signing.pub.pem\""
+echo "        可入库/可公开；替换本仓 keys/baseline-signing.pub.pem 后，在网关管理面"
+echo "        「知识库 → 录入基线库」录入（或由中心经 gwlinkd 同步）"
